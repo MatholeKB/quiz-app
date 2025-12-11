@@ -3,6 +3,15 @@ require "active_support/core_ext/integer/time"
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
+    # Allow your custom domain
+  config.hosts << "quiz.matholekb.co.za"  # or "quiz.matholekb.com"
+
+  config.action_mailer.default_url_options = {
+    host: "quiz.matholekb.co.za",
+    protocol: "https"
+  }
+
+
   # Code is not reloaded between requests.
   config.enable_reloading = false
 
