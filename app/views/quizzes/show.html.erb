@@ -1,0 +1,19 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <h1 class="h4 card-title"><%= @quiz.title %></h1>
+    <p class="card-text"><%= @quiz.description %></p>
+
+    <p>
+      Status:
+      <span class="badge bg-secondary"><%= @quiz.status.humanize %></span>
+    </p>
+
+    <%= button_to "Start / Join Quiz",
+                  join_quiz_path(@quiz),
+                  method: :post,
+                  class: "btn btn-primary" %>
+    <%= link_to "Back",
+                quizzes_path,
+                class: "btn btn-link" %>
+  </div>
+</div>

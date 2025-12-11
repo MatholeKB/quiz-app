@@ -1,0 +1,60 @@
+<h2>Question Feedback</h2>
+
+<p><strong>Question:</strong> <%= @question.content %></p>
+
+<p>
+  <strong>Points earned on this question:</strong>
+  <%= @answer.points %>
+</p>
+
+<% if @question.multiple_choice? || @question.true_false? || @question.multiple_selection? %>
+  <h3>Your selection vs correct options</h3>
+
+  <ul>
+    <% selected_ids = Array(@answer.selected_option_ids).map(&:to_s) %>
+
+    <% @question.options.each do |opt| %>
+      <% is_selected = selected_ids.include?(opt.id.to_s) %>
+      <% is_correct  = opt.correct? %>
+
+      <li>
+        <%# Basic visual flags %>
+        <% if is_selected && is_correct %>
+          ✅
+        <% elsif is_selected && !is_correct %>
+          ❌
+        <% else %>
+          ▫️
+        <% end %>
+
+        <strong><%= opt.text %></strong>
+
+        <% if is_correct %>
+          <span>(correct)</span>
+        <% end %>
+
+        <% if is_selected %>
+          <span>- you selected this</span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+<% elsif @question.typed_response? %>
+  <h3>Your answer</h3>
+  <p><em><%= @answer.typed_response.presence || "No answer provided." %></em></p>
+  <p><small>(Typed responses are not auto-marked yet.)</small></p>
+<% end %>
+
+<hr>
+
+<% if @is_last %>
+  <p>This was the last question in this quiz.</p>
+  <%= link_to "View Results & Leaderboard",
+              finish_quiz_play_path(@quiz),
+              class: "btn" %>
+<% else %>
+  <%= link_to "Next Question",
+              question_quiz_play_path(@quiz),
+              class: "btn" %>
+<% end %>

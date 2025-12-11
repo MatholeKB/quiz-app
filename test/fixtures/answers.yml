@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  quiz_session: one
+  question: one
+  selected_option_ids: MyText
+  typed_response: MyText
+  correct: false
+  points: 1
+
+two:
+  quiz_session: two
+  question: two
+  selected_option_ids: MyText
+  typed_response: MyText
+  correct: false
+  points: 1

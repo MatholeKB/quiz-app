@@ -1,0 +1,141 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+     <h2 class="h5 mb-2">
+        Question <%= @session.current_position %> /
+        <%= @quiz.questions.count %>
+      </h2>
+
+      <%# PROGRESS BAR HERE %>
+      <div class="progress mb-3" style="height: 22px;">
+        <% percent = (@session.current_position.to_f / @quiz.questions.count * 100).round %>
+        <div class="progress-bar bg-success"
+            role="progressbar"
+            style="width: <%= percent %>%;">
+          <%= @session.current_position %> / <%= @quiz.questions.count %>
+        </div>
+      </div>
+
+      <% if @quiz.admin_controls_flow? %>
+        <span class="badge bg-warning text-dark">
+          Admin-controlled
+        </span>
+      <% end %>
+    </div>
+
+    <p class="mb-4"><%= @question.content %></p>
+
+    <% if @answered_current_question %>
+      <%# FEEDBACK MODE %>
+      <% if @question.multiple_choice? || @question.true_false? || @question.multiple_selection? %>
+        <% selected_ids = Array(@answer.selected_option_ids).map(&:to_s) %>
+
+        <ul class="list-group mb-3">
+          <% @question.options.each do |opt| %>
+            <% is_selected = selected_ids.include?(opt.id.to_s) %>
+            <% is_correct  = opt.correct? %>
+
+            <% classes = "list-group-item" %>
+            <% if is_selected && is_correct %>
+              <% classes += " list-group-item-success" %>
+            <% elsif is_selected && !is_correct %>
+              <% classes += " list-group-item-danger" %>
+            <% elsif !is_selected && is_correct %>
+              <% classes += " list-group-item-success opacity-50" %>
+            <% end %>
+
+            <li class="<%= classes %>">
+              <strong><%= opt.text %></strong>
+              <% if is_correct %>
+                <span class="badge bg-success ms-2">Correct</span>
+              <% end %>
+              <% if is_selected %>
+                <span class="badge bg-primary ms-2">You selected this</span>
+              <% end %>
+            </li>
+          <% end %>
+        </ul>
+      <% elsif @question.typed_response? %>
+        <h6>Your answer</h6>
+        <p class="border rounded p-2 bg-light">
+          <%= @answer.typed_response.presence || "No answer provided." %>
+        </p>
+        <p class="text-muted small">(Typed responses are not auto-marked yet.)</p>
+      <% end %>
+
+      <p>
+        <strong>Points earned on this question:</strong>
+        <span class="badge bg-info text-dark"><%= @answer.points %></span>
+      </p>
+
+      <% if @quiz.admin_controls_flow? %>
+        <p class="text-muted">
+          Waiting for the admin to move to the next question...
+        </p>
+        <script>
+          setTimeout(function() {
+            window.location.reload();
+          }, 5000);
+        </script>
+      <% else %>
+        <%= form_with url: next_quiz_play_path(@quiz),
+                      method: :post,
+                      local: true do %>
+          <%= submit_tag(
+                @session.current_position >= @quiz.questions.count ?
+                  "Finish Quiz" :
+                  "Next Question",
+                class: "btn btn-primary"
+              ) %>
+        <% end %>
+      <% end %>
+
+    <% else %>
+      <%# ANSWER MODE %>
+      <%= form_with url: answer_quiz_play_path(@quiz),
+                    method: :post,
+                    local: true do %>
+
+        <% if @question.multiple_choice? || @question.true_false? %>
+          <div class="mb-3">
+            <% @question.options.each do |opt| %>
+              <div class="form-check">
+                <%= radio_button_tag :option_id, opt.id, false,
+                                     class: "form-check-input",
+                                     id: "option_#{opt.id}" %>
+                <label class="form-check-label" for="option_#{opt.id}">
+                  <%= opt.text %>
+                </label>
+              </div>
+            <% end %>
+          </div>
+
+        <% elsif @question.multiple_selection? %>
+          <div class="mb-3">
+            <% @question.options.each do |opt| %>
+              <div class="form-check">
+                <%= check_box_tag "option_ids[]", opt.id, false,
+                                  class: "form-check-input",
+                                  id: "option_#{opt.id}" %>
+                <label class="form-check-label" for="option_#{opt.id}">
+                  <%= opt.text %>
+                </label>
+              </div>
+            <% end %>
+          </div>
+
+        <% elsif @question.typed_response? %>
+          <div class="mb-3">
+            <label for="typed_response" class="form-label">Your answer</label>
+            <%= text_area_tag :typed_response, nil,
+                              rows: 4,
+                              class: "form-control",
+                              id: "typed_response" %>
+          </div>
+        <% end %>
+
+        <%= submit_tag "Submit Answer", class: "btn btn-primary" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>

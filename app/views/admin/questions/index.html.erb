@@ -1,0 +1,62 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Questions for "<%= @quiz.title %>"</h1>
+  <div>
+    <%= link_to "Back to Quizzes",
+                admin_quizzes_path,
+                class: "btn btn-outline-secondary btn-sm me-2" %>
+    <%= link_to "New Question",
+                new_admin_quiz_question_path(@quiz),
+                class: "btn btn-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Question</th>
+            <th>Type</th>
+            <th>Options</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @questions.each do |question| %>
+            <tr>
+              <td><%= question.position %></td>
+              <td><%= truncate(question.content, length: 70) %></td>
+              <td>
+                <span class="badge bg-secondary">
+                  <%= question.question_type.humanize %>
+                </span>
+              </td>
+              <td>
+                <% if question.options.any? %>
+                  <span class="badge bg-light text-dark">
+                    <%= question.options.count %> option(s)
+                  </span>
+                <% else %>
+                  <span class="text-muted small">No options</span>
+                <% end %>
+              </td>
+              <td class="text-end">
+                <%= link_to "Edit",
+                            edit_admin_quiz_question_path(@quiz, question),
+                            class: "btn btn-sm btn-outline-primary" %>
+                <%= button_to "Delete",
+                              admin_quiz_question_path(@quiz, question),
+                              method: :delete,
+                              form_class: "d-inline",
+                              class: "btn btn-sm btn-danger",
+                              data: { confirm: "Delete this question?" } %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,48 @@
+<div class="row">
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h4 card-title">Quiz Completed</h1>
+        <p class="card-text">
+          Your score:
+          <span class="badge bg-success fs-5"><%= @session.score %></span>
+        </p>
+        <p>
+          <%= link_to "Back to Quizzes",
+                      quizzes_path,
+                      class: "btn btn-primary" %>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Leaderboard</h5>
+        <% if @leaderboard.any? %>
+          <table class="table table-sm mb-0">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Player</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% @leaderboard.each_with_index do |s, idx| %>
+                <tr class="<%= 'table-info' if s.user_id == current_user.id %>">
+                  <td><%= idx + 1 %></td>
+                  <td><%= s.user.name %></td>
+                  <td><%= s.score %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        <% else %>
+          <p class="text-muted">No other players yet.</p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

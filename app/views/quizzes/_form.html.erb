@@ -1,0 +1,68 @@
+<div class="card shadow-sm">
+  <div class="card-body">
+    <%= form_with model: [:admin, @quiz], local: true do |f| %>
+      <% if @quiz.errors.any? %>
+        <div class="alert alert-danger">
+          <h6 class="alert-heading">
+            <%= pluralize(@quiz.errors.count, "error") %> prevented saving:
+          </h6>
+          <ul class="mb-0">
+            <% @quiz.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="mb-3">
+        <%= f.label :title, class: "form-label" %>
+        <%= f.text_field :title, class: "form-control" %>
+      </div>
+
+      <div class="mb-3">
+        <%= f.label :description, class: "form-label" %>
+        <%= f.text_area :description, rows: 3, class: "form-control" %>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 mb-3">
+          <%= f.label :status, class: "form-label" %>
+          <%= f.select :status,
+                       Quiz.statuses.keys.map { |s| [s.humanize, s] },
+                       {},
+                       class: "form-select" %>
+        </div>
+
+        <div class="col-md-4 mb-3">
+          <%= f.label :question_time_limit,
+                      "Default time limit per question (seconds)",
+                      class: "form-label" %>
+          <%= f.number_field :question_time_limit,
+                             class: "form-control",
+                             min: 0 %>
+        </div>
+
+        <div class="col-md-4 mb-3 d-flex align-items-center">
+          <div class="form-check mt-3">
+            <%= f.check_box :admin_controls_flow,
+                            class: "form-check-input",
+                            id: "quiz_admin_controls_flow" %>
+            <label class="form-check-label" for="quiz_admin_controls_flow">
+              Admin controls question flow
+            </label>
+            <div class="form-text">
+              Players see the next question when the admin clicks "Next".
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-3">
+        <%= link_to "Back",
+                    admin_quizzes_path,
+                    class: "btn btn-outline-secondary" %>
+        <%= f.submit class: "btn btn-primary" %>
+      </div>
+    <% end %>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  title: MyString
+  description: MyText
+  status: MyString
+  question_time_limit: 1
+
+two:
+  title: MyString
+  description: MyText
+  status: MyString
+  question_time_limit: 1

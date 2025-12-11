@@ -1,0 +1,118 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Quiz Details</h1>
+  <div>
+    <%= link_to "Back to Quizzes",
+                admin_quizzes_path,
+                class: "btn btn-outline-secondary btn-sm me-2" %>
+    <%= link_to "Edit",
+                edit_admin_quiz_path(@quiz),
+                class: "btn btn-outline-primary btn-sm me-2" %>
+    <%= link_to "Run",
+                run_admin_quiz_path(@quiz),
+                class: "btn btn-success btn-sm" %>
+  </div>
+</div>
+
+<div class="row">
+  <!-- Quiz summary -->
+  <div class="col-lg-5 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 card-title mb-3"><%= @quiz.title %></h2>
+
+        <p class="card-text">
+          <strong>Description:</strong><br>
+          <%= @quiz.description.presence || content_tag(:span, "No description.", class: "text-muted") %>
+        </p>
+
+        <p class="mb-1">
+          <strong>Status:</strong>
+          <span class="badge
+            <%= case @quiz.status
+                when "draft"    then "bg-secondary"
+                when "lobby"    then "bg-info"
+                when "live"     then "bg-success"
+                when "finished" then "bg-dark"
+                end %>">
+            <%= @quiz.status.humanize %>
+          </span>
+        </p>
+
+        <p class="mb-1">
+          <strong>Questions:</strong>
+          <%= @quiz.questions.count %>
+        </p>
+
+        <p class="mb-1">
+          <strong>Default time limit:</strong>
+          <% if @quiz.question_time_limit.present? %>
+            <%= @quiz.question_time_limit %> seconds
+          <% else %>
+            <span class="text-muted">None</span>
+          <% end %>
+        </p>
+
+        <p class="mb-3">
+          <strong>Admin controls flow:</strong>
+          <% if @quiz.admin_controls_flow? %>
+            <span class="badge bg-warning text-dark">Enabled</span>
+          <% else %>
+            <span class="badge bg-light text-dark">Disabled</span>
+          <% end %>
+        </p>
+
+        <div class="d-flex gap-2">
+          <%= link_to "Manage Questions",
+                      admin_quiz_questions_path(@quiz),
+                      class: "btn btn-outline-primary btn-sm" %>
+
+          <%= link_to "Run Quiz",
+                      run_admin_quiz_path(@quiz),
+                      class: "btn btn-success btn-sm" %>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="col-lg-7 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h2 class="h5 card-title">Leaderboard</h2>
+
+        <% sessions = @sessions || @quiz.leaderboard %>
+
+        <% if sessions.any? %>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Rank</th>
+                  <th>Player</th>
+                  <th>Score</th>
+                  <th>Status</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% sessions.each_with_index do |s, idx| %>
+                  <tr>
+                    <td><%= idx + 1 %></td>
+                    <td><%= s.user.name %> (<%= s.user.email %>)</td>
+                    <td><%= s.score %></td>
+                    <td><%= s.status.humanize %></td>
+                    <td><%= l(s.updated_at, format: :short) %></td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted mb-0">
+            No players have taken this quiz yet.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+</div>

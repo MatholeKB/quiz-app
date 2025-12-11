@@ -1,0 +1,98 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Run Quiz: "<%= @quiz.title %>"</h1>
+  <div>
+    <%= link_to "Back to Quizzes",
+                admin_quizzes_path,
+                class: "btn btn-outline-secondary btn-sm me-2" %>
+    <%= link_to "Leaderboard",
+                admin_quiz_path(@quiz),
+                class: "btn btn-outline-primary btn-sm" %>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-8 mb-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">Current Question</h2>
+          <span class="badge bg-success">
+            Position <%= @quiz.current_position %> /
+            <%= @quiz.questions.count %>
+          </span>
+        </div>
+
+        <% if @current_question.present? && @quiz.current_position <= @quiz.questions.count %>
+          <p class="mt-3"><%= @current_question.content %></p>
+
+          <% if @current_question.options.any? %>
+            <ul class="list-group mt-3">
+              <% @current_question.options.each do |opt| %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <span><%= opt.text %></span>
+                  <% if opt.correct? %>
+                    <span class="badge bg-success">Correct</span>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+        <% else %>
+          <p class="mt-3 text-muted">
+            Quiz has finished. Players will see their results.
+          </p>
+        <% end %>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4 mb-3">
+    <div class="card shadow-sm mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Controls</h5>
+
+        <p class="mb-2">
+          Status:
+          <span class="badge
+            <%= case @quiz.status
+                when "draft"    then "bg-secondary"
+                when "lobby"    then "bg-info"
+                when "live"     then "bg-success"
+                when "finished" then "bg-dark"
+                end %>">
+            <%= @quiz.status.humanize %>
+          </span>
+        </p>
+
+        <p class="text-muted small">
+          Players on this quiz will see whatever question is active here.
+        </p>
+
+        <div class="d-grid gap-2">
+          <%= button_to "Next Question",
+                        next_question_admin_quiz_path(@quiz),
+                        method: :post,
+                        class: "btn btn-primary" %>
+
+          <%= button_to "Reset to Question 1",
+                        reset_flow_admin_quiz_path(@quiz),
+                        method: :post,
+                        class: "btn btn-outline-warning",
+                        data: { confirm: "Reset quiz position back to the first question for all players?" } %>
+        </div>
+      </div>
+    </div>
+
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h6 class="card-title">Quick Info</h6>
+        <p class="mb-1">
+          Questions: <strong><%= @quiz.questions.count %></strong>
+        </p>
+        <p class="mb-0 text-muted small">
+          Use the <strong>Leaderboard</strong> link to see player scores.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>

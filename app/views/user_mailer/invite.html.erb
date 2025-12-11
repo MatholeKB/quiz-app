@@ -1,0 +1,26 @@
+<p>Hi <%= @user.name %>,</p>
+
+<p>
+  You have been invited to Matholekb Quiz.
+</p>
+
+<p>
+  You can sign in using the following details:
+</p>
+
+<ul>
+  <li><strong>Email:</strong> <%= @user.email %></li>
+  <li><strong>Temporary password:</strong> <%= @raw_password %></li>
+</ul>
+
+<p>
+  Login here:
+  <a href="<%= @login_url %>"><%= @login_url %></a>
+</p>
+
+<p>
+  After logging in for the first time, you will be asked to change your password.
+</p>
+
+<p>Kind regards,<br>
+Matholekb Quiz Team</p>
