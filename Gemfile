@@ -8,7 +8,7 @@ gem "propshaft"
 gem "bcrypt", "~> 3.1.7"
 
 # Use SQLite
-gem "sqlite3", "~> 2.1", group: [:development, :test]
+gem "sqlite3", "~> 2.9", group: [:development, :test]
 
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
